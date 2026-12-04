@@ -1,12 +1,12 @@
 # Umnga IT Infrastructure Lab
 
-A small Windows Server 2025 environment for a made up municipality, built in a personal VirtualBox lab. Each project adds a layer on top of the one before: servers, directory and policy, everyday services, file storage, automation, server care and access control. Every README records what I built, why I chose it, what I saw, and what I did not test.
+A small Windows Server 2025 environment, with a Windows 11 client, for a made up municipality, built in a personal VirtualBox lab. Each project adds a layer on top of the one before: servers, directory and policy, everyday services, file storage, automation, server care, access control and a first staff PC. Every README records what I built, why I chose it, what I saw, and what I did not test.
 
 Umnga Local Municipality is fictional. It has about 60 office staff in seven departments: Municipal Manager's Office, Finance, Corporate Services, Community Services, Technical Services, Planning and Economic Development, and ICT. It is not based on any real municipality. The domain is umnga.local (NetBIOS name UMNGA). No employer systems, tenants or data are used anywhere in this repository, and every person in it is invented.
 
 ## What exists now
 
-Three servers on an isolated network, one domain, seven departments with their own groups and file shares, a PowerShell script that onboards new staff from a CSV file, a care routine for the file server that covers updates, logs, performance, firewall, antivirus and backup, and an access review with role groups, an account lockout policy and a report of who holds admin rights. The domain holds 18 users. All seven projects are complete.
+Three servers and a Windows 11 Pro PC on an isolated network, one domain, seven departments with their own groups and file shares, a PowerShell script that onboards new staff from a CSV file, a care routine for the file server that covers updates, logs, performance, firewall, antivirus and backup, an access review with role groups, an account lockout policy and a report of who holds admin rights, and a Windows 11 Pro client that takes a DHCP lease, joins the domain and opens the department shares as an allowed and a blocked user. The domain holds 18 users. All eight projects are complete.
 
 ## Architecture
 
@@ -17,6 +17,7 @@ flowchart TB
         SVR1["UMNGA-SVR1 192.168.20.11 member server, DHCP, IIS, RDS and file server"]
         CORE1["UMNGA-CORE1 192.168.20.12 Server Core member server"]
         TMP1["UMNGA-TMP1 temporary test client, Setup environment, switched off"]
+        PC1["UMNGA-PC1 192.168.20.101 by DHCP, Windows 11 Pro client joined to the domain"]
     end
     subgraph AD["Domain umnga.local, NetBIOS name UMNGA"]
         UM["OU Umnga"]
@@ -26,6 +27,8 @@ flowchart TB
         UM --> DEP
         UM --> SRV
         UM --> GRP
+        WKS["OU Workstations: UMNGA-PC1"]
+        UM --> WKS
         GPO["GPO: Umnga Servers Logon Notice"]
         GPO -->|"linked to"| SRV
         GPO2["GPO: Umnga Servers Local Admins"]
@@ -40,6 +43,8 @@ flowchart TB
     SVR1 -.->|"DNS 192.168.20.10"| DC1
     CORE1 -.->|"DNS 192.168.20.10"| DC1
     SVR1 -->|"DHCP scope .100 to .199 lends a lease"| TMP1
+    SVR1 -->|"DHCP lease .101"| PC1
+    PC1 -->|"joined, computer account in"| WKS
     GRP -.->|"GG_ICT may use RDS"| SVR1
     DC1 -->|"intranet and RDP"| SVR1
     subgraph STOR["Storage on UMNGA-SVR1"]
@@ -77,6 +82,7 @@ flowchart TB
     DL -->|"added to local Administrators by GPO"| SVR1
     DL -->|"added to local Administrators by GPO"| CORE1
     HD -.->|"delegated on"| DEP
+    PC1 -.->|"opens shares as khumalos (allowed) and sitholet (Finance refused)"| VOL
 ```
 
 ## Projects
@@ -90,8 +96,9 @@ flowchart TB
 | 05 | [Onboarding automation](05%20Onboarding%20automation) | A PowerShell script that creates new staff from a CSV, safely and repeatably |
 | 06 | [Server care routine](06%20Server%20care%20routine) | A routine for updates, logs, performance, firewall, Defender and backup, with a restore test |
 | 07 | [Access review](07%20Access%20review) | Role groups, an account lockout policy, a delegated unlock right and a report of who holds admin rights |
+| 08 | [Windows 11 client](08%20Windows%2011%20client) | A Windows 11 Pro PC on the domain, with a DHCP lease, a computer account in its own OU and a test of the department shares from a real client |
 
-All seven projects share the [naming and IP standard](docs/Naming%20and%20IP%20standard.md), which grew with them.
+All eight projects share the [naming and IP standard](docs/Naming%20and%20IP%20standard.md), which grew with them.
 
 ## The story so far
 
@@ -123,6 +130,10 @@ A server that nobody looks after fails in quiet ways, so I wrote down what to lo
 
 Two questions kept landing on ICT: why are staff locked out, and who holds powerful rights on the servers? At the start the domain never locked an account, because the threshold was 0, and every admin job was done as one shared Administrator. I built role groups in the pattern accounts, global groups, a domain local group, permission, and set a lockout policy of 5 attempts and 15 minutes. A typo in a test account's logon name taught me that error 1326 does not tell you whether the user exists, and the corrected test locked the account on the sixth try and event 4740 named the computer that caused it. I delegated unlock and password reset on the department OUs to a helpdesk group, and the helpdesk account could unlock a user and could not add itself to Domain Admins. A Group Policy Preferences item made a server admin group a local administrator on both servers, and a before and after test showed the change. I then read out who holds admin rights and sign in rights on all three machines, and showed that group changes are logged but every one is logged as the shared Administrator. The main finding is that the helpdesk's password reset reaches the OU where the server admin account lives. I did not test that path.
 
+### 08 Windows 11 client
+
+Every service so far had been tested only from servers, so I built the first staff PC. UMNGA-PC1 is a VirtualBox machine with 4 GB of memory, 2 processors, EFI, Secure Boot and a virtual TPM 2.0, running unactivated Windows 11 Pro from Microsoft's own ISO. Setup would not go past the network screen because UmngaNet has no internet. ipconfig /all showed the adapter was fine and already held a lease from UMNGA-SVR1, and two registry values opened an "I don't have internet" link, which is a workaround and not a supported feature. The PC took 192.168.20.101 by DHCP, joined umnga.local in one rename and join step, and landed in the default Computers container, so I moved it to a new OU, Workstations, where Group Policy can be linked later. A script created Finance user signed in, changed his password and opened the Finance share. A Technical Services user was refused by the Finance share and could open his own. My prediction that he would see only his own share on the server was wrong: all seven shares are listed, and NTFS is what refuses him. I then compared the local account with the domain accounts by SID, group and profile, and dsregcmd confirmed the PC is joined to Active Directory and not to Entra ID. I did not join Entra ID, and that part is explained only. I did not capture the screen that demands the password change.
+
 ## How each project is laid out
 
 Every project folder has the same parts:
@@ -131,13 +142,13 @@ Every project folder has the same parts:
 2. evidence: screenshots and a captions file
 3. Troubleshooting log.md: what broke, what caused it, how I fixed it, and what I did not record
 4. scripts: only where I wrote and ran a script (project 05)
-5. a one page deliverable where the project ends in a routine or a report (projects 06 and 07)
+5. a one page deliverable where the project ends in a routine or a report (projects 06, 07 and 08)
 
 Each README has a Limitations section. I list what I did not test, such as a real sign in or a failed mirror disk, and I do not let a calculation or a console view stand in for a test.
 
 ## Planned follow ups
 
-1. Test DHCP, the department shares and a new user sign in from a Windows 11 client, which does not exist in the lab yet.
+1. Link Group Policy to OU Workstations and test it from UMNGA-PC1, as the next Windows 11 projects will do.
 2. Patch and back up UMNGA-DC1 and UMNGA-CORE1 with the same routine, and move the backup copy off the laptop.
 3. Find out what the Kernel-Boot and Hyper-V events mean before the Hyper-V project.
 4. Move admin accounts to an OU the helpdesk cannot reach, and test that a helpdesk account cannot reset their passwords.
@@ -149,5 +160,5 @@ Each README has a Limitations section. I list what I did not test, such as a rea
 
 1. No passwords, licence keys, employer data or personal data.
 2. I blur or crop screenshots before I commit them.
-3. Evaluation media only. No product keys appear anywhere.
+3. Evaluation or unactivated media only. No product keys appear anywhere.
 4. Any later cloud work uses a free or trial test tenant only.

@@ -14,8 +14,9 @@ Role codes:
 3. CORE for Server Core member servers
 4. PRN for network printers (UMNGA-PRN1 exists only as a DNS record in the lab)
 5. TMP for a temporary test machine (UMNGA-TMP1 was a Windows Setup environment used once in project 03, never installed or joined to the domain)
+6. PC for a staff Windows 11 client (UMNGA-PC1, built in project 08)
 
-Names in use: UMNGA-DC1, UMNGA-SVR1, UMNGA-CORE1.
+Names in use: UMNGA-DC1, UMNGA-SVR1, UMNGA-CORE1, UMNGA-PC1.
 
 ## Network
 
@@ -33,12 +34,12 @@ Names in use: UMNGA-DC1, UMNGA-SVR1, UMNGA-CORE1.
 4. 192.168.20.12: UMNGA-CORE1
 5. 192.168.20.13 to .49: reserved for future servers
 6. 192.168.20.50 to .99: reserved for other static devices. 192.168.20.50 is used by the DNS record UMNGA-PRN1, which stands in for a printer. No device exists.
-7. 192.168.20.100 to .199: DHCP scope Umnga Staff Devices on UMNGA-SVR1 (built in project 03). The first lease, 192.168.20.100, went to the temporary test client.
+7. 192.168.20.100 to .199: DHCP scope Umnga Staff Devices on UMNGA-SVR1 (built in project 03). The first lease, 192.168.20.100, went to the temporary test client. UMNGA-PC1 took 192.168.20.101 in project 08.
 8. 192.168.20.200 to .254: spare
 
 ## Active Directory naming (project 02, phase A)
 
-1. Top OU: Umnga. Its children are Departments, Servers and Groups.
+1. Top OU: Umnga. Its children are Departments, Servers and Groups, and Workstations from project 08.
 2. Department OUs are named exactly as the department: Municipal Manager Office, Finance, Corporate Services, Community Services, Technical Services, Planning and Economic Development, ICT.
 3. Security groups: GG_ followed by the department without spaces, type Security, scope Global. The seven in use are GG_MunicipalManagerOffice, GG_Finance, GG_CorporateServices, GG_CommunityServices, GG_TechnicalServices, GG_PlanningEconomicDev and GG_ICT.
 4. User logon name: surname followed by the first initial, in lower case, for example ndlovut. If two people would share a name, add a number. All users in the lab are invented.
@@ -99,11 +100,21 @@ Names in use: UMNGA-DC1, UMNGA-SVR1, UMNGA-CORE1.
 7. Test account: lockoutt (Test Lockout) in OU ICT, invented and temporary. A test never uses the built in Administrator.
 8. The role users tauk (helpdesk) and dubel (server admin) are the lab's invented stand ins. Named admin accounts for each administrator are planned and do not exist yet.
 
+## Windows 11 client naming (project 08)
+
+1. Staff client PCs are named UMNGA-PC followed by a number. The first is UMNGA-PC1. A client takes its address from the DHCP scope and has no fixed address or DNS record of its own beyond the one it registers.
+2. Computer accounts for client PCs go in OU Workstations under OU Umnga, next to Departments, Servers and Groups. The account lands in the default Computers container at join and is moved. The OU holds client PCs only, so policy for PCs is never linked to the servers' OU.
+3. The first local account on a client is labadmin (invented, lab only). Its password is typed at setup, never written in this document or in the repository. Domain users use the same logon name pattern as before, for example khumalos.
+4. The edition is Windows 11 Pro from Microsoft's own ISO, unactivated, with no product key entered. A join needs Pro.
+5. A client is renamed and joined in one operation with the domain Administrator, and restarted once.
+6. The VirtualBox machine name is the same as the computer name. The VM keeps 4096 MB of memory, 2 processors, an 80 GB dynamically allocated disk, EFI with Secure Boot, TPM 2.0 and one adapter on UmngaNet.
+7. The Microsoft Entra ID tenant of any employer is never used. Entra ID in this lab is explanation only.
+
 ## Snapshots
 
 1. I take a snapshot only after a state is checked, and name it after the state, for example "Stage1 baseline clean".
 2. A snapshot taken before a risky change is named "Stage N before" followed by the change, for example "Stage 3 before DHCP", "Stage 6 before NAT" or "Stage 6 before updates". N is the build step in the order I built the lab. The VM title bar shows the current snapshot name, so these names appear in some screenshots.
-3. A snapshot taken after a stage is checked is named "Stage N verified". Project 07 screenshots show "Stage 7 start", the state before the access review, and the checked state is "Stage 7 verified".
+3. A snapshot taken after a stage is checked is named "Stage N verified". Project 07 screenshots show "Stage 7 start", the state before the access review, and the checked state is "Stage 7 verified". UMNGA-PC1 has Stage 8 start (a clean Windows 11 before the join) and Stage 8 joined. Stage 8 verified is taken on DC1, SVR1 and PC1 after the write up.
 
 ## Rules
 
