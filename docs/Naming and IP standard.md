@@ -123,7 +123,7 @@ Names in use: UMNGA-DC1, UMNGA-SVR1, UMNGA-CORE1, UMNGA-PC1.
 
 1. I take a snapshot only after a state is checked, and name it after the state, for example "Stage1 baseline clean".
 2. A snapshot taken before a risky change is named "Stage N before" followed by the change, for example "Stage 3 before DHCP", "Stage 6 before NAT" or "Stage 6 before updates". N is the build step in the order I built the lab. The VM title bar shows the current snapshot name, so these names appear in some screenshots.
-3. A snapshot taken after a stage is checked is named "Stage N verified". Project 07 screenshots show "Stage 7 start", the state before the access review, and the checked state is "Stage 7 verified". UMNGA-PC1 has Stage 8 start (a clean Windows 11 before the join), Stage 8 joined, Stage 8 verified and Stage 9 start. The Stage 9 verified snapshots are taken on DC1, SVR1 and PC1 after the write up.
+3. A snapshot taken after a stage is checked is named "Stage N verified". Project 07 screenshots show "Stage 7 start", the state before the access review, and the checked state is "Stage 7 verified". UMNGA-PC1 has Stage 8 start (a clean Windows 11 before the join), Stage 8 joined, Stage 8 verified and Stage 9 start. Stage 9 verified is taken on DC1, SVR1 and PC1 after the write up.
 
 ## Rules
 
