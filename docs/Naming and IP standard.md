@@ -110,11 +110,20 @@ Names in use: UMNGA-DC1, UMNGA-SVR1, UMNGA-CORE1, UMNGA-PC1.
 6. The VirtualBox machine name is the same as the computer name. The VM keeps 4096 MB of memory, 2 processors, an 80 GB dynamically allocated disk, EFI with Secure Boot, TPM 2.0 and one adapter on UmngaNet.
 7. The Microsoft Entra ID tenant of any employer is never used. Entra ID in this lab is explanation only.
 
+## Helpdesk toolkit naming (project 09)
+
+1. Evidence pictures are named project, step, subject and machine, for example 09_step07_startup_apps_pc1.png. The last part is pc1 for UMNGA-PC1. A second picture of the same subject gets a letter after the machine, for example 09_step09_powershell_pc1_b.png.
+2. In the toolkit page, an entry is Proved when I saw it on UMNGA-PC1 and there is a picture or a quoted output, and Listed when it is named and was not opened. A Listed entry is never described as tested.
+3. The tools are used as labadmin, the local administrator from project 08. A real helpdesk uses its own named admin account, which does not exist yet.
+4. Run box commands are written in lower case, as typed, for example ncpa.cpl, services.msc and msinfo32.
+5. A number from a tool is written with the tool that gave it, because Task Manager and Get-Process report memory differently.
+6. Text output from a command is quoted in the README. It is stored as a picture only when I took a screenshot of it.
+
 ## Snapshots
 
 1. I take a snapshot only after a state is checked, and name it after the state, for example "Stage1 baseline clean".
 2. A snapshot taken before a risky change is named "Stage N before" followed by the change, for example "Stage 3 before DHCP", "Stage 6 before NAT" or "Stage 6 before updates". N is the build step in the order I built the lab. The VM title bar shows the current snapshot name, so these names appear in some screenshots.
-3. A snapshot taken after a stage is checked is named "Stage N verified". Project 07 screenshots show "Stage 7 start", the state before the access review, and the checked state is "Stage 7 verified". UMNGA-PC1 has Stage 8 start (a clean Windows 11 before the join) and Stage 8 joined. Stage 8 verified is taken on DC1, SVR1 and PC1 after the write up.
+3. A snapshot taken after a stage is checked is named "Stage N verified". Project 07 screenshots show "Stage 7 start", the state before the access review, and the checked state is "Stage 7 verified". UMNGA-PC1 has Stage 8 start (a clean Windows 11 before the join), Stage 8 joined, Stage 8 verified and Stage 9 start. The Stage 9 verified snapshots are taken on DC1, SVR1 and PC1 after the write up.
 
 ## Rules
 

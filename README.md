@@ -1,12 +1,12 @@
 # Umnga IT Infrastructure Lab
 
-A small Windows Server 2025 environment, with a Windows 11 client, for a made up municipality, built in a personal VirtualBox lab. Each project adds a layer on top of the one before: servers, directory and policy, everyday services, file storage, automation, server care, access control and a first staff PC. Every README records what I built, why I chose it, what I saw, and what I did not test.
+A small Windows Server 2025 environment, with a Windows 11 client, for a made up municipality, built in a personal VirtualBox lab. Each project adds a layer on top of the one before: servers, directory and policy, everyday services, file storage, automation, server care, access control, a first staff PC and a helpdesk toolkit for it. Every README records what I built, why I chose it, what I saw, and what I did not test.
 
 Umnga Local Municipality is fictional. It has about 60 office staff in seven departments: Municipal Manager's Office, Finance, Corporate Services, Community Services, Technical Services, Planning and Economic Development, and ICT. It is not based on any real municipality. The domain is umnga.local (NetBIOS name UMNGA). No employer systems, tenants or data are used anywhere in this repository, and every person in it is invented.
 
 ## What exists now
 
-Three servers and a Windows 11 Pro PC on an isolated network, one domain, seven departments with their own groups and file shares, a PowerShell script that onboards new staff from a CSV file, a care routine for the file server that covers updates, logs, performance, firewall, antivirus and backup, an access review with role groups, an account lockout policy and a report of who holds admin rights, and a Windows 11 Pro client that takes a DHCP lease, joins the domain and opens the department shares as an allowed and a blocked user. The domain holds 18 users. All eight projects are complete.
+Three servers and a Windows 11 Pro PC on an isolated network, one domain, seven departments with their own groups and file shares, a PowerShell script that onboards new staff from a CSV file, a care routine for the file server that covers updates, logs, performance, firewall, antivirus and backup, an access review with role groups, an account lockout policy and a report of who holds admin rights, and a Windows 11 Pro client that takes a DHCP lease, joins the domain and opens the department shares as an allowed and a blocked user, and a one page toolkit of the first Windows 11 tools and commands a helpdesk uses on that PC, each marked as proved or only listed. The domain holds 18 users. All nine projects are complete.
 
 ## Architecture
 
@@ -97,8 +97,9 @@ flowchart TB
 | 06 | [Server care routine](06%20Server%20care%20routine) | A routine for updates, logs, performance, firewall, Defender and backup, with a restore test |
 | 07 | [Access review](07%20Access%20review) | Role groups, an account lockout policy, a delegated unlock right and a report of who holds admin rights |
 | 08 | [Windows 11 client](08%20Windows%2011%20client) | A Windows 11 Pro PC on the domain, with a DHCP lease, a computer account in its own OU and a test of the department shares from a real client |
+| 09 | [Helpdesk toolkit](09%20Helpdesk%20toolkit) | A one page toolkit of the first Windows 11 screens, tools and commands, with what a healthy UMNGA-PC1 looks like, each tool marked proved or listed |
 
-All eight projects share the [naming and IP standard](docs/Naming%20and%20IP%20standard.md), which grew with them.
+All nine projects share the [naming and IP standard](docs/Naming%20and%20IP%20standard.md), which grew with them.
 
 ## The story so far
 
@@ -134,6 +135,10 @@ Two questions kept landing on ICT: why are staff locked out, and who holds power
 
 Every service so far had been tested only from servers, so I built the first staff PC. UMNGA-PC1 is a VirtualBox machine with 4 GB of memory, 2 processors, EFI, Secure Boot and a virtual TPM 2.0, running unactivated Windows 11 Pro from Microsoft's own ISO. Setup would not go past the network screen because UmngaNet has no internet. ipconfig /all showed the adapter was fine and already held a lease from UMNGA-SVR1, and two registry values opened an "I don't have internet" link, which is a workaround and not a supported feature. The PC took 192.168.20.101 by DHCP, joined umnga.local in one rename and join step, and landed in the default Computers container, so I moved it to a new OU, Workstations, where Group Policy can be linked later. A script created Finance user signed in, changed his password and opened the Finance share. A Technical Services user was refused by the Finance share and could open his own. My prediction that he would see only his own share on the server was wrong: all seven shares are listed, and NTFS is what refuses him. I then compared the local account with the domain accounts by SID, group and profile, and dsregcmd confirmed the PC is joined to Active Directory and not to Entra ID. I did not join Entra ID, and that part is explained only. I did not capture the screen that demands the password change.
 
+### 09 Helpdesk toolkit
+
+The helpdesk spends its day at the desktop, so I used UMNGA-PC1 as a reference PC and wrote down where the first tools are and what a healthy machine looks like. I restored the PC to a known snapshot and, as the local administrator, opened Settings, Control Panel, the Win+X menu, the network settings, File Explorer options, Edge, Device Manager, Task Manager, Services, System Information and Event Viewer, then ran the same kind of checks in Command Prompt and PowerShell. I changed nothing on purpose and nothing was broken. The tray reports "No internet" while the PC reaches the domain controller and the intranet, because that icon only tests the internet. A command was refused in a window that was not elevated, and I had wrongly assumed that the folder in the prompt shows elevation. Task Manager and PowerShell gave 156 MB and 304 MB for the same Defender process. The Microsoft 365 Copilot app opened with Error code 13 and not a sign in, and the Edge cache was too small for the clear to show. The Windows Security icon carries a warning that I did not read. The deliverable is a one page toolkit that marks each tool as proved on the PC or only listed.
+
 ## How each project is laid out
 
 Every project folder has the same parts:
@@ -142,7 +147,7 @@ Every project folder has the same parts:
 2. evidence: screenshots and a captions file
 3. Troubleshooting log.md: what broke, what caused it, how I fixed it, and what I did not record
 4. scripts: only where I wrote and ran a script (project 05)
-5. a one page deliverable where the project ends in a routine or a report (projects 06, 07 and 08)
+5. a one page deliverable where the project ends in a routine, a report or a reference (projects 06, 07, 08 and 09)
 
 Each README has a Limitations section. I list what I did not test, such as a real sign in or a failed mirror disk, and I do not let a calculation or a console view stand in for a test.
 
@@ -155,6 +160,7 @@ Each README has a Limitations section. I list what I did not test, such as a rea
 5. Create named admin accounts for each administrator, and keep the shared Administrator as a protected break glass account.
 6. Move the lockout policy into its own GPO, and remove Users from the local sign in right on the member servers.
 7. Enable and read logon and privilege use auditing, and send the logs to one place.
+8. Open Windows Security on UMNGA-PC1 and read the warning on its tray icon.
 
 ## Safety rules for this repository
 
