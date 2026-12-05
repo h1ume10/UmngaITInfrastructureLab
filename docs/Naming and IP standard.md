@@ -119,11 +119,22 @@ Names in use: UMNGA-DC1, UMNGA-SVR1, UMNGA-CORE1, UMNGA-PC1.
 5. A number from a tool is written with the tool that gave it, because Task Manager and Get-Process report memory differently.
 6. Text output from a command is quoted in the README. It is stored as a picture only when I took a screenshot of it.
 
+## Repair runbook naming (project 10)
+
+1. Evidence pictures follow the project 09 pattern, for example 10_step08_exfat_checks_pc1.png. The last part is pc1 for UMNGA-PC1, and a second picture of the same subject gets a letter after it.
+2. In the runbook, an entry is Proved when I ran or saw it on UMNGA-PC1 and there is a picture, and Listed when it is named and was not run. A Listed repair is never described as tested.
+3. The commands are run as labadmin in an Administrator window. The title bar reading "Administrator:" is checked before each command.
+4. The second virtual disk of a client is named after the machine, with a purpose: UMNGA-PC1_data.vdi. It is 2 GB, initialised as GPT, and holds one volume. The drive letter is E: on UMNGA-PC1. The same letter is used on UMNGA-SVR1 for the department shares, which is a different machine.
+5. Test volumes are labelled with the file system, Data_NTFS and then Data_exFAT. Test files are small text files named hello.txt and hello_exfat.txt and hold no real data.
+6. Scan commands are written as typed, for example `DISM /Online /Cleanup-Image /CheckHealth` and `sfc /scannow`, with the DISM options in the same letter case as in the evidence.
+7. The lease is read with a filtered `ipconfig /all`, so that the MAC address is never printed.
+8. A volume that is formatted in a lab is checked with `Get-Volume` first. A recovery key is never written in this document or in the repository.
+
 ## Snapshots
 
 1. I take a snapshot only after a state is checked, and name it after the state, for example "Stage1 baseline clean".
 2. A snapshot taken before a risky change is named "Stage N before" followed by the change, for example "Stage 3 before DHCP", "Stage 6 before NAT" or "Stage 6 before updates". N is the build step in the order I built the lab. The VM title bar shows the current snapshot name, so these names appear in some screenshots.
-3. A snapshot taken after a stage is checked is named "Stage N verified". Project 07 screenshots show "Stage 7 start", the state before the access review, and the checked state is "Stage 7 verified". UMNGA-PC1 has Stage 8 start (a clean Windows 11 before the join), Stage 8 joined, Stage 8 verified and Stage 9 start. Stage 9 verified is taken on DC1, SVR1 and PC1 after the write up.
+3. A snapshot taken after a stage is checked is named "Stage N verified". Project 07 screenshots show "Stage 7 start", the state before the access review, and the checked state is "Stage 7 verified". UMNGA-PC1 has Stage 8 start (a clean Windows 11 before the join), Stage 8 joined, Stage 8 verified, Stage 9 start, Stage 9 verified and Stage 10 start. Stage 10 verified is taken on DC1, SVR1 and PC1 after the write up.
 
 ## Rules
 

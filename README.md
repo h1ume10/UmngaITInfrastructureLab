@@ -1,12 +1,12 @@
 # Umnga IT Infrastructure Lab
 
-A small Windows Server 2025 environment, with a Windows 11 client, for a made up municipality, built in a personal VirtualBox lab. Each project adds a layer on top of the one before: servers, directory and policy, everyday services, file storage, automation, server care, access control, a first staff PC and a helpdesk toolkit for it. Every README records what I built, why I chose it, what I saw, and what I did not test.
+A small Windows Server 2025 environment, with a Windows 11 client, for a made up municipality, built in a personal VirtualBox lab. Each project adds a layer on top of the one before: servers, directory and policy, everyday services, file storage, automation, server care, access control, a first staff PC, a helpdesk toolkit for it and a repair runbook. Every README records what I built, why I chose it, what I saw, and what I did not test.
 
 Umnga Local Municipality is fictional. It has about 60 office staff in seven departments: Municipal Manager's Office, Finance, Corporate Services, Community Services, Technical Services, Planning and Economic Development, and ICT. It is not based on any real municipality. The domain is umnga.local (NetBIOS name UMNGA). No employer systems, tenants or data are used anywhere in this repository, and every person in it is invented.
 
 ## What exists now
 
-Three servers and a Windows 11 Pro PC on an isolated network, one domain, seven departments with their own groups and file shares, a PowerShell script that onboards new staff from a CSV file, a care routine for the file server that covers updates, logs, performance, firewall, antivirus and backup, an access review with role groups, an account lockout policy and a report of who holds admin rights, and a Windows 11 Pro client that takes a DHCP lease, joins the domain and opens the department shares as an allowed and a blocked user, and a one page toolkit of the first Windows 11 tools and commands a helpdesk uses on that PC, each marked as proved or only listed. The domain holds 18 users. All nine projects are complete.
+Three servers and a Windows 11 Pro PC on an isolated network, one domain, seven departments with their own groups and file shares, a PowerShell script that onboards new staff from a CSV file, a care routine for the file server that covers updates, logs, performance, firewall, antivirus and backup, an access review with role groups, an account lockout policy and a report of who holds admin rights, and a Windows 11 Pro client that takes a DHCP lease, joins the domain and opens the department shares as an allowed and a blocked user, a one page toolkit of the first Windows 11 tools and commands a helpdesk uses on that PC, each marked as proved or only listed, and a one page repair runbook for "no network", "Windows is broken" and "the disk is full", built on a second virtual disk and the same proved or listed marks. The domain holds 18 users. All ten projects are complete.
 
 ## Architecture
 
@@ -18,6 +18,7 @@ flowchart TB
         CORE1["UMNGA-CORE1 192.168.20.12 Server Core member server"]
         TMP1["UMNGA-TMP1 temporary test client, Setup environment, switched off"]
         PC1["UMNGA-PC1 192.168.20.101 by DHCP, Windows 11 Pro client joined to the domain"]
+        PCDISK["UMNGA-PC1 second virtual disk 2 GB: GPT, drive E: formatted NTFS and then exFAT"]
     end
     subgraph AD["Domain umnga.local, NetBIOS name UMNGA"]
         UM["OU Umnga"]
@@ -45,6 +46,7 @@ flowchart TB
     SVR1 -->|"DHCP scope .100 to .199 lends a lease"| TMP1
     SVR1 -->|"DHCP lease .101"| PC1
     PC1 -->|"joined, computer account in"| WKS
+    PC1 -.->|"disk added for the repair runbook"| PCDISK
     GRP -.->|"GG_ICT may use RDS"| SVR1
     DC1 -->|"intranet and RDP"| SVR1
     subgraph STOR["Storage on UMNGA-SVR1"]
@@ -98,8 +100,9 @@ flowchart TB
 | 07 | [Access review](07%20Access%20review) | Role groups, an account lockout policy, a delegated unlock right and a report of who holds admin rights |
 | 08 | [Windows 11 client](08%20Windows%2011%20client) | A Windows 11 Pro PC on the domain, with a DHCP lease, a computer account in its own OU and a test of the department shares from a real client |
 | 09 | [Helpdesk toolkit](09%20Helpdesk%20toolkit) | A one page toolkit of the first Windows 11 screens, tools and commands, with what a healthy UMNGA-PC1 looks like, each tool marked proved or listed |
+| 10 | [Repair runbook](10%20Repair%20runbook) | A one page runbook for no network, a broken Windows and a full disk: DNS flush, release and renew, DISM and SFC scans, a new disk with NTFS and exFAT, and Storage Sense, each command marked proved or listed |
 
-All nine projects share the [naming and IP standard](docs/Naming%20and%20IP%20standard.md), which grew with them.
+All ten projects share the [naming and IP standard](docs/Naming%20and%20IP%20standard.md), which grew with them.
 
 ## The story so far
 
@@ -139,6 +142,10 @@ Every service so far had been tested only from servers, so I built the first sta
 
 The helpdesk spends its day at the desktop, so I used UMNGA-PC1 as a reference PC and wrote down where the first tools are and what a healthy machine looks like. I restored the PC to a known snapshot and, as the local administrator, opened Settings, Control Panel, the Win+X menu, the network settings, File Explorer options, Edge, Device Manager, Task Manager, Services, System Information and Event Viewer, then ran the same kind of checks in Command Prompt and PowerShell. I changed nothing on purpose and nothing was broken. The tray reports "No internet" while the PC reaches the domain controller and the intranet, because that icon only tests the internet. A command was refused in a window that was not elevated, and I had wrongly assumed that the folder in the prompt shows elevation. Task Manager and PowerShell gave 156 MB and 304 MB for the same Defender process. The Microsoft 365 Copilot app opened with Error code 13 and not a sign in, and the Edge cache was too small for the clear to show. The Windows Security icon carries a warning that I did not read. The deliverable is a one page toolkit that marks each tool as proved on the PC or only listed.
 
+### 10 Repair runbook
+
+Three tickets fill most of a helpdesk's week: no network, Windows is broken and the disk is full, so I ran the repair tools on UMNGA-PC1 and marked each command proved or listed. Flushing the DNS cache emptied it, and a lookup refilled it. Releasing the lease left the PC with a 169.254 address and a ping that failed with "General failure", and the renew gave back 192.168.20.101 from UMNGA-SVR1. The DISM CheckHealth and ScanHealth scans and SFC all came back clean, and because nothing was damaged the repair command, RestoreHealth, is only listed. I added a 2 GB virtual disk, initialised it as GPT and made an NTFS volume. Neither graphical format window offered exFAT, so PowerShell formatted the same volume as exFAT. The two file systems then differed on the PC itself: NTFS lists permissions, compression, quotas and a change journal, and exFAT lists none of them, and `icacls` on exFAT said that no permissions are set. Storage Sense was On and had cleaned up nothing, and I only read it. Reading the disk first showed that C: is BitLocker encrypted, which I had never checked. I left C: alone and put it on the list for the security project. I did not damage a file to test a repair, and ReFS was never offered.
+
 ## How each project is laid out
 
 Every project folder has the same parts:
@@ -147,7 +154,7 @@ Every project folder has the same parts:
 2. evidence: screenshots and a captions file
 3. Troubleshooting log.md: what broke, what caused it, how I fixed it, and what I did not record
 4. scripts: only where I wrote and ran a script (project 05)
-5. a one page deliverable where the project ends in a routine, a report or a reference (projects 06, 07, 08 and 09)
+5. a one page deliverable where the project ends in a routine, a report or a reference (projects 06, 07, 08, 09 and 10)
 
 Each README has a Limitations section. I list what I did not test, such as a real sign in or a failed mirror disk, and I do not let a calculation or a console view stand in for a test.
 
@@ -161,6 +168,7 @@ Each README has a Limitations section. I list what I did not test, such as a rea
 6. Move the lockout policy into its own GPO, and remove Users from the local sign in right on the member servers.
 7. Enable and read logon and privilege use auditing, and send the logs to one place.
 8. Open Windows Security on UMNGA-PC1 and read the warning on its tray icon.
+9. Read the BitLocker status of C: on UMNGA-PC1, record where the recovery key is kept and never write a key in this repository.
 
 ## Safety rules for this repository
 
